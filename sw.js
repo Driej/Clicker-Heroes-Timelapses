@@ -1,4 +1,4 @@
-var CACHE_NAME = 'timelapses-cache-v48';
+var CACHE_NAME = 'timelapses-cache-v49';
 var urlsToCache = [
     '.',
     'css/dark-theme-v003.css',
