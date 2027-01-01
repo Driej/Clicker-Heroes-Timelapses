@@ -477,6 +477,19 @@ function getSoftCap(options, startingZone, logCps, logXylBonus, gilds) {
     } while (zonesGained > 10);
 }
 
+function getAdjustedZones(endZone) {
+    let limit = userData.borbLimit;
+    let startZone = userData.timelapseZoneMax;
+    let end = endZone - limit;
+    let highZones = end + (end * end) / 10830;
+    if (limit < 0) {
+        // Already above 2 MPZ at the start. Exclude the progress covered by timelapses.
+        let start = startZone - limit;
+        return highZones - (start + (start * start) / 10830);
+    }
+    return (limit - startZone) + highZones;
+}
+
 function formatTime(durationSeconds) {
     let hours = Math.floor(durationSeconds / 3600);
     let duration;
@@ -666,20 +679,8 @@ function refresh(options) {
     
     let durationSeconds;
     if (userData.borbLimit && userData.highestZone > (userData.borbLimit + 499)) {
-        if (userData.borbLimit > 0) {
-            let flatZones = userData.borbLimit - userData.timelapseZoneMax;
-            let n = userData.highestZone - userData.borbLimit;
-            let highZones = n + (n * n) / 10830;
-            let zonesTraveled = flatZones + highZones;
-            durationSeconds = Math.ceil(zonesTraveled / 8050 * 3600);
-        } else {
-            let a = highestZone - userData.borbLimit;
-            let zonesA = a + (a * a) * 10830;
-            let b = -userData.borbLimit;
-            let zonesB = b + (b * b) * 10830;
-            let zonesTraveled = zonesA - zonesB;
-            durationSeconds = Math.ceil(zonesTraveled / 8050 * 3600);
-        }
+        let zonesTraveled = getAdjustedZones(userData.highestZone);
+        durationSeconds = Math.ceil(zonesTraveled / 8050 * 3600);
     } else {
         let activeZonesGained = softCap - userData.timelapseZoneMax;
         durationSeconds = Math.ceil(activeZonesGained / 8050 * 3600);
@@ -738,10 +739,7 @@ function refresh(options) {
                 } else {
                     let zonesTraveled;
                     if (userData.borbLimit && (userData.borbLimit + 499) <= zoneRequired) {
-                        let flatZones = userData.borbLimit - userData.timelapseZoneMax;
-                        let n = zoneRequired - userData.borbLimit;
-                        let highZones = n + (n * n) / 10830;
-                        zonesTraveled = flatZones + highZones;
+                        zonesTraveled = getAdjustedZones(zoneRequired);
                     } else {
                         zonesTraveled = zoneRequired - userData.timelapseZoneMax;
                     }
